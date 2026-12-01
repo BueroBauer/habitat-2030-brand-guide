@@ -2,13 +2,18 @@
    Ersetzt initIntroAnimation() in js/app.js. Alte Funktion UND ihren Aufruf im DOMContentLoaded-Block von app.js
    löschen, diese Datei startet sich selbst (sonst läuft das Intro doppelt).
    Braucht gsap + ScrollTrigger (im Theme vorhanden). Nutzt nur vorhandene Elemente:
-   .intro h1, .line-container, .line, .claim. Kein neues Markup. */
+   .intro h1, .line-container, .line. Variante für den Brand Guide: ohne Claim und Button. Kein neues Markup. */
 
-// Diagonale der Linie, identisch zur Live-Seite (app.js): 75 % Breite, volle Höhe des Containers.
+// Diagonale der Linie.
+// Mobil: wie Live-Seite (app.js), 75 % Breite, volle Höhe des Containers.
+// Desktop: Zielbild vom 2026-11-30. Start knapp unter "Habitat" (12 % Breite, 5 % Höhe), Ende knapp über "2030" (88 % Breite, 95 % Höhe),
+// relativ zum Container, Mittelpunkt bleibt die Containermitte.
 function lineGeometry(container) {
 	const r = container.getBoundingClientRect();
-	const w = r.width * 0.75;
-	return { degrees: 90 - Math.atan(w / r.height) * (180 / Math.PI), length: Math.hypot(w, r.height) };
+	const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+	const w = r.width * (mobile ? 0.75 : 0.76);
+	const h = r.height * (mobile ? 1 : 0.90);
+	return { degrees: Math.atan2(h, w) * (180 / Math.PI), length: Math.hypot(w, h) };
 }
 
 function initIntroScroll() {
@@ -24,7 +29,7 @@ function initIntroScroll() {
 			ease: "none",
 			scrollTrigger: {
 				trigger: container,
-				start: () => window.matchMedia("(max-width: 767.98px)").matches ? "top top" : "top center-=200",
+				start: () => window.matchMedia("(max-width: 767.98px)").matches ? "top top" : 0,
 				end: "bottom center",
 				scrub: true,
 				invalidateOnRefresh: true
@@ -43,7 +48,6 @@ function initIntroAnimation() {
 	const container = intro.querySelector(".line-container");
 	const line = container.querySelector(".line");
 	const [left, right] = intro.querySelectorAll("h1");
-	const claim = intro.querySelector(".claim");
 
 	const finish = () => {
 		gsap.set(line, { scaleX: 1, willChange: "auto" });
@@ -115,7 +119,6 @@ function initIntroAnimation() {
 	// Breite fix auf Endlänge, Wachsen/Schrumpfen per scaleX (Compositor statt Layout pro Frame)
 	gsap.set(line, { xPercent: -50, yPercent: -50, x: lineStartX, width: length, scaleX: 0, rotate: 0, force3D: true, willChange: "transform" });
 	gsap.set(container, { "--edge": 0 });
-	gsap.set(claim, { autoAlpha: 0 }); // nur Opacity, CSS-transform des Claims bleibt unangetastet
 	gsap.set([left, right], { autoAlpha: 0 });
 	root.classList.add("intro-ready");
 
@@ -145,8 +148,7 @@ function initIntroAnimation() {
 	}
 
 	// 3 → 4: Randlinien wachsen aus der Mitte
-	tl.to(container, { "--edge": 1, duration: 0.7, ease: "power3.out" }, "-=0.1")
-	  .to(claim, { autoAlpha: 1, duration: 0.8, ease: "power1.out" }, "-=0.3");
+	tl.to(container, { "--edge": 1, duration: 0.7, ease: "power3.out" }, "-=0.1");
 
 	// Failsafe: nie dauerhaft versteckt
 	setTimeout(() => root.classList.add("intro-ready"), 1500);
@@ -161,7 +163,7 @@ window.addEventListener("resize", () => {
 		if (!intro) return;
 		if (introTl && introTl.progress() < 1) {
 			introTl.kill();
-			const els = intro.querySelectorAll("h1, .line, .claim, .line-container");
+			const els = intro.querySelectorAll("h1, .line, .line-container");
 			gsap.set(els, { clearProps: "all" });
 			document.documentElement.classList.add("intro-ready");
 			document.documentElement.style.overflow = "";

@@ -26,8 +26,20 @@
   }
   .intro h1:not(.right) { grid-area: title; align-self: start; }
   .intro .line-container { grid-area: line; align-self: stretch; min-height: 0; margin-top: 2rem; }
-  .intro h1.right { grid-area: year; }
+  .intro h1.right { grid-area: year; padding-right: 0 !important; } /* Theme setzt mobil 3 gap Innenabstand auf alle h1 (!important), 2030 stand zu weit links */
   .intro .claim { grid-area: claim; }
+  .intro .line-container { margin-bottom: 3.5rem; } /* Variante ohne Claim: Diagonale endet sonst fast an 2030 */
   .intro .line-container:before,
-  .intro .line-container:after { top: 42%; bottom: 42%; }
+  .intro .line-container:after { top: 44%; bottom: 44%; } /* Seitenlinien, von Mark abgenommen 2026-11-30 */
+  .intro { --line-stroke-width: 1.28vw; } /* Strich 0,08 × Schrift (16vw), Verhältnis von Mark abgenommen 2026-11-30 (4 px bei 50 px Schrift) */
+  .intro h1 { font-size: 16vw !important; } /* Logo größer als vorher (50 px bei 375), Wunsch Mark 2026-11-30 (Theme: !important) */
+}
+
+/* Desktop: Logo-Verhältnis nach Zielbild 2026-11-30 (Fenster 1920×972: Schrift 140 px, Strich 11 px).
+   Schrift und Strich skalieren mit der Fensterbreite, Seitenlinien halb so lang wie vorher (35 % statt 20 % oben/unten). */
+@media only screen and (min-width: 768px) {
+  .intro { --line-stroke-width: 0.573vw; }
+  .intro h1 { font-size: 7.3vw !important; } /* Theme setzt .text-xx-large mit !important */
+  .intro .line-container:before,
+  .intro .line-container:after { top: 35%; bottom: 35%; }
 }
